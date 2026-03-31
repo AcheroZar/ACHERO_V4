@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: isometrics
+    // Document ID: auto-generated
+    // Fields:
+    //   - isometricNumber: string (required, < 100 chars)
+    //   - processLine: string (required, < 100 chars)
+    //   - revision: string (optional, < 50 chars)
+    //   - area: string (optional, < 100 chars)
+    //   - diameter: string (optional, < 50 chars)
+    //   - material: string (optional, < 100 chars)
+    //   - rating: string (optional, < 50 chars)
+    //   - weldType: string (optional, < 50 chars)
+    //   - jointNumber: string (optional, < 50 chars)
+    //   - welderId: string (optional, < 50 chars)
+    //   - notes: string (optional, < 1000 chars)
+    //   - createdAt: string (required, ISO 8601)
+    //   - ownerId: string (required, UID)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+       return request.auth != null;
+    }
+    function isOwner(uid) {
+       return isAuthenticated() && request.auth.uid == uid;
+    }
+    function hasRequiredFields(fields) {
+       return request.resource.data.keys().hasAll(fields);
+    }
+    function validStringLength(field, minLen, maxLen) {
+       return request.resource.data[field] is string &&
+         request.resource.data[field].size() >= minLen &&
+         request.resource.data[field].size() <= maxLen;
+    }
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !('field' in request.resource.data) ||
+             (request.resource.data[field] is string &&
+              request.resource.data[field].size() >= minLen &&
+              request.resource.data[field].size() <= maxLen);
+    }
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Domain Validator
+    function isValidIsometric(data) {
+      return hasOnlyAllowedFields(['isometricNumber', 'processLine', 'revision', 'area', 'diameter', 'material', 'rating', 'weldType', 'jointNumber', 'welderId', 'notes', 'createdAt', 'ownerId']) &&
+             hasRequiredFields(['isometricNumber', 'processLine', 'createdAt', 'ownerId']) &&
+             validStringLength('isometricNumber', 1, 100) &&
+             validStringLength('processLine', 1, 100) &&
+             isValidOptionalString('revision', 0, 50) &&
+             isValidOptionalString('area', 0, 100) &&
+             isValidOptionalString('diameter', 0, 50) &&
+             isValidOptionalString('material', 0, 100) &&
+             isValidOptionalString('rating', 0, 50) &&
+             isValidOptionalString('weldType', 0, 50) &&
+             isValidOptionalString('jointNumber', 0, 50) &&
+             isValidOptionalString('welderId', 0, 50) &&
+             isValidOptionalString('notes', 0, 1000) &&
+             data.createdAt is string &&
+             data.ownerId is string;
+    }
+
+    match /isometrics/{isometricId} {
+      allow read: if isAuthenticated() && request.auth.uid == resource.data.ownerId;
+      allow create: if isAuthenticated() && isValidIsometric(request.resource.data) && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isAuthenticated() && isOwner(resource.data.ownerId) && isValidIsometric(request.resource.data) && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isAuthenticated() && isOwner(resource.data.ownerId);
+    }
+
+    match /weeklyProduction/{productionId} {
+      allow read: if isAuthenticated() && request.auth.uid == resource.data.ownerId;
+      allow create: if isAuthenticated() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isAuthenticated() && isOwner(resource.data.ownerId) && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isAuthenticated() && isOwner(resource.data.ownerId);
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "entities": {
+    "Isometric": {
+      "title": "Isometric",
+      "description": "Isometric technical drawing details",
+      "type": "object",
+      "properties": {
+        "isometricNumber": { "type": "string", "description": "Isometric number" },
+        "processLine": { "type": "string", "description": "Process line" },
+        "revision": { "type": "string", "description": "Revision" },
+        "area": { "type": "string", "description": "Area or plant" },
+        "diameter": { "type": "string", "description": "Diameter" },
+        "material": { "type": "string", "description": "Material" },
+        "rating": { "type": "string", "description": "Rating" },
+        "weldType": { "type": "string", "description": "Weld type" },
+        "jointNumber": { "type": "string", "description": "Joint number" },
+        "welderId": { "type": "string", "description": "Welder ID" },
+        "notes": { "type": "string", "description": "Technical notes" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
+        "ownerId": { "type": "string", "description": "User ID of the owner" }
+      },
+      "required": ["isometricNumber", "processLine", "createdAt", "ownerId"]
+    },
+    "WeeklyProduction": {
+      "title": "WeeklyProduction",
+      "description": "Weekly production metrics",
+      "type": "object",
+      "properties": {
+        "day": { "type": "string", "description": "Day of the week" },
+        "value": { "type": "number", "description": "Production value" },
+        "ownerId": { "type": "string", "description": "User ID of the owner" }
+      },
+      "required": ["day", "value", "ownerId"]
+    }
+  },
+  "firestore": {
+    "/isometrics/{isometricId}": {
+      "schema": { "$ref": "Isometric" },
+      "description": "Isometric drawings collection"
+    },
+    "/weeklyProduction/{productionId}": {
+      "schema": { "$ref": "WeeklyProduction" },
+      "description": "Weekly production metrics collection"
+    }
+  }
+}

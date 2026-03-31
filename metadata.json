@@ -1,0 +1,7 @@
+{
+  "name": "ACHERO V4 - Gestión Táctica de Campo",
+  "description": "Plataforma de trazabilidad de isométricos, control de soldadura y métricas de producción en tiempo real.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
